@@ -1,0 +1,11 @@
+[package]
+name = "sha256-wasm"
+version = "0.1.0"
+edition = "2021"
+
+# cdylib wajib buat target wasm32-unknown-unknown (biar keluar .wasm, bukan .rlib).
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sha256-core = { path = "../sha256-core" }

@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "scan": "node scripts/scan.js",
+    "pretest": "node scripts/build-wasm.js",
     "test": "node tests/evidenceStorage.test.js",
-    "build:web": "node scripts/copy-web.js"
+    "build:web": "node scripts/copy-web.js",
+    "build:wasm": "node scripts/build-wasm.js"
   },
   "dependencies": {
     "@capacitor/core": "^6.0.0",

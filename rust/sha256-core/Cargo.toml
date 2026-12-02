@@ -1,0 +1,9 @@
+[package]
+name = "sha256-core"
+version = "0.1.0"
+edition = "2021"
+
+# Sengaja NOL dependency eksternal (lihat README.md di folder ini buat alasannya):
+# compile jadi instan & nggak ada crate pihak ketiga yang bisa mismatch versi
+# antara Termux lokal sama CI.
+[dependencies]

@@ -60,6 +60,7 @@
  */
 
 import { getCase } from './caseStorage.js';
+import { sha256Hex } from './sha256Wasm.js';
 
 const PREFIX = 'cid:evidence:';   // dipakai backend localStorage
 const EVIDENCE_DIR = 'evidence';  // dipakai backend Capacitor
@@ -165,6 +166,7 @@ export async function beginEvidence(caseId, meta = {}) {
       mimeType: typeof meta.mimeType === 'string' && meta.mimeType.trim() ? meta.mimeType.trim() : 'application/octet-stream',
     },
     bytesWritten: 0,
+    hashChunks: [],     // copy tiap chunk buat dihitung sha256 pas finishEvidence
     fallbackChunks: [], // cuma dipakai backend localStorage, lihat appendEvidence
   });
   return sessionId;
@@ -199,6 +201,7 @@ export async function appendEvidence(sessionId, chunk) {
       throw new EvidenceStorageError('IO_ERROR', `Gagal menulis chunk evidence "${session.id}": ${err.message}`);
     }
     session.bytesWritten += chunk.length;
+    session.hashChunks.push(new Uint8Array(chunk)); // copy, bukan referensi
     return;
   }
 
@@ -231,7 +234,7 @@ export async function finishEvidence(sessionId) {
       name: session.meta.name,
       mimeType: session.meta.mimeType,
       size: session.bytesWritten,
-      hash: null, // ditunda, lihat catatan di atas file
+      hash: await sha256Hex(session.hashChunks),
       createdAt: new Date().toISOString(),
     };
     await writeEvidenceMeta(session.id, record);
@@ -247,7 +250,7 @@ export async function finishEvidence(sessionId) {
     name: session.meta.name,
     mimeType: session.meta.mimeType,
     size: bytes.length,
-    hash: null, // ditunda, lihat catatan di atas file
+    hash: await sha256Hex(session.fallbackChunks),
     createdAt: new Date().toISOString(),
   };
   await writeEvidence(session.id, record, bytes);
@@ -483,11 +486,6 @@ function concatChunks(chunks) {
     offset += c.length;
   }
   return out;
-}
-
-async function sha256Hex(bytes) {
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** Uint8Array -> base64. Dipotong per-chunk biar nggak overflow call stack buat data gede. */

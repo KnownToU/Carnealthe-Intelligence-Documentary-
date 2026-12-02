@@ -24,6 +24,14 @@ jobs:
       - name: Copy web assets
         run: npm run build:web
 
+      - name: Install Rust (wasm32 target)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Build WASM (sha256) and copy into www/
+        run: npm run build:wasm
+
       - name: Add Android platform
         run: npx cap add android
 

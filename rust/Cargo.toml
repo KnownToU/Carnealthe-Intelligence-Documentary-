@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "sha256-core",
+    "sha256-wasm",
+]
+
+# Dikecilin dikit (binary .wasm ini dikirim ke WebView, bukan cuma dites
+# lokal), tapi TANPA panic="abort" -- `sha256-wasm` sengaja masih butuh
+# unwind-safe drop lewat Vec::from_raw_parts (lihat sha256-wasm/src/lib.rs),
+# dan abort di sini bisa nge-crash seluruh WebView kalau ada bug, bukan cuma
+# 1 sesi hash.
+[profile.release]
+opt-level = "s"
