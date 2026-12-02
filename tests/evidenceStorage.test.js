@@ -79,23 +79,17 @@ await test('appendEvidence: tolak sessionId salah dan chunk bukan Uint8Array', a
   await es.finishEvidence(sid);
 });
 
-await test('finishEvidence: tanpa chunk apa pun -> size 0, hash ditunda (null)', async () => {
+await test('finishEvidence: empty file SHA-256', async () => {
   const sid = await es.beginEvidence(caseAbc, { name: 'kosong.txt' });
   const rec = await es.finishEvidence(sid);
-  assert.equal(rec.size, 0);
-  assert.equal(rec.hash, null);
 
-await test('finishEvidence: tanpa chunk apa pun -> size 0, hash SHA-256 string kosong', async () => {
-  const sid = await es.beginEvidence(caseAbc, { name: 'kosong.txt' });
-  const rec = await es.finishEvidence(sid);
   assert.equal(rec.size, 0);
   assert.equal(rec.hash, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
   assert.equal(rec.caseId, caseAbc);
   assert.equal(rec.name, 'kosong.txt');
 });
 
-await test('finishEvidence: gabung multi-chunk, hash ditunda (null), caseId & meta nyambung', async () => {
-await test('finishEvidence: gabung multi-chunk, hash SHA-256 bener, caseId & meta nyambung', async () => {
+await test('finishEvidence: multi-chunk SHA-256', async () => {
   const sid = await es.beginEvidence(caseXyz, { name: 'abc.bin', mimeType: 'text/plain' });
   await es.appendEvidence(sid, new TextEncoder().encode('a'));
   await es.appendEvidence(sid, new TextEncoder().encode('b'));
@@ -103,7 +97,6 @@ await test('finishEvidence: gabung multi-chunk, hash SHA-256 bener, caseId & met
   const rec = await es.finishEvidence(sid);
 
   assert.equal(rec.size, 3);
-  assert.equal(rec.hash, null);
   assert.equal(rec.hash, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   assert.equal(rec.caseId, caseXyz);
   assert.equal(rec.name, 'abc.bin');
